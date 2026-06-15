@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <!-- The window title doubles as a verification channel: the task harness
+         reads it via `hyprctl clients` to confirm each step's effect, with no
+         OCR needed. The "HyprMCP Task" prefix stays stable for window matching. -->
+    <title>HyprMCP Task</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #fff; width: 800px; height: 600px; position: relative;
+               font-family: monospace; overflow: hidden; }
+        .target {
+            position: absolute; width: 150px; height: 40px;
+            border: 2px solid #000; background: #fff;
+            font-size: 18px; font-weight: bold;
+            display: flex; align-items: center; justify-content: center;
+            user-select: none; cursor: pointer;
+        }
+        #field { position: absolute; left: 300px; top: 300px; width: 200px;
+                 height: 36px; font-size: 16px; border: 2px solid #000; }
+        #status { position: absolute; left: 50px; top: 540px; font-size: 16px; }
+    </style>
+</head>
+<body>
+    <button class="target" style="left: 50px;  top: 50px;"  aria-label="SEND">SEND</button>
+    <button class="target" style="left: 600px; top: 50px;"  aria-label="SUBMIT">SUBMIT</button>
+    <button class="target" style="left: 50px;  top: 300px;" aria-label="CLICKME">CLICKME</button>
+    <button class="target" style="left: 600px; top: 300px;" aria-label="FIELD">FIELD</button>
+    <input id="field" placeholder="(field)">
+    <div id="status">status: idle</div>
+    <script>
+        const BASE = "HyprMCP Task";
+        function setState(s) {
+            document.title = BASE + " | " + s;
+            document.getElementById("status").textContent = "status: " + s;
+        }
+        document.querySelectorAll(".target").forEach(b => {
+            b.addEventListener("click", () => {
+                const label = b.getAttribute("aria-label");
+                if (label === "CLICKME") {
+                    setState("working");                       // async result
+                    setTimeout(() => setState("last=DONE"), 700);
+                } else if (label === "FIELD") {
+                    setState("last=FIELD");
+                    document.getElementById("field").focus();  // so type_text lands here
+                } else {
+                    setState("last=" + label);
+                }
+            });
+        });
+        document.getElementById("field").addEventListener("input", e => {
+            setState("typed=" + e.target.value);
+        });
+    </script>
+</body>
+</html>

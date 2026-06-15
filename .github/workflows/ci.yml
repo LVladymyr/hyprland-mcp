@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Sync (core deps only, no heavy vision extras)
+        run: uv sync
+
+      - name: Byte-compile all modules (catches syntax regressions)
+        run: uv run python -m compileall hyprland_mcp
+
+      - name: Dispatch regression test
+        # On a runner without Hyprland, the live dispatch/cursor checks
+        # auto-skip; the lua_str escaping check and package imports still run,
+        # guarding against the kind of import/escaping breakage that would make
+        # every dispatch silently no-op. See the note below for full coverage.
+        run: uv run python tests/dispatch/run_test.py
+
+# ─────────────────────────────────────────────────────────────────────────
+# Full dispatch coverage (the move_cursor round-trip that catches a Hyprland
+# API change like the 0.55 Lua-dispatch break) requires a live Hyprland
+# session, which GitHub-hosted runners don't provide. To enable it, add a
+# self-hosted runner inside a Hyprland session (or a headless wlroots/Hyprland
+# setup) and a job like:
+#
+#   dispatch-live:
+#     runs-on: [self-hosted, hyprland]
+#     steps:
+#       - uses: actions/checkout@v4
+#       - uses: astral-sh/setup-uv@v5
+#       - run: uv sync
+#       - run: uv run python tests/dispatch/run_test.py   # all checks run
+# ─────────────────────────────────────────────────────────────────────────

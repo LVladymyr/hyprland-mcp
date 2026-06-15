@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>HyprMCP Click Test</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: white;
+            width: 800px;
+            height: 600px;
+            overflow: hidden;
+            position: relative;
+        }
+        .target {
+            position: absolute;
+            font-family: monospace;
+            font-size: 18px;
+            font-weight: bold;
+            color: black;
+            background: white;
+            border: 2px solid black;
+            user-select: none;
+            white-space: nowrap;
+            /* Fixed size so the benchmark has a known ground-truth rectangle */
+            width: 150px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <button class="target" style="left: 50px;  top: 50px;"  aria-label="TOPLEFT">TOPLEFT</button>
+    <button class="target" style="left: 350px; top: 270px;" aria-label="CENTER">CENTER</button>
+    <button class="target" style="left: 600px; top: 500px;" aria-label="BOTTOMRIGHT">BOTTOMRIGHT</button>
+    <button class="target" style="left: 200px; top: 200px;" aria-label="CLICKME">CLICKME</button>
+    <button class="target" style="left: 500px; top: 100px;" aria-label="SEARCH">SEARCH</button>
+    <button class="target" style="left: 100px; top: 400px;" aria-label="BUTTON">BUTTON</button>
+</body>
+</html>
